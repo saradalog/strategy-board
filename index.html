@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>手法ボード</title>
+<meta name="description" content="仮想売買の成績と、これまでの検証、判定の予定をまとめて見るアプリ">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd84a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5a6470,#a0abb6);--line:light-dark(#dfe3e7,#2b333b);--soft:light-dark(#f3f5f6,#1a2027);--key:light-dark(#ffd84a,#e9c02e);--onkey:#101418;--plus:light-dark(#c0271c,#ff8a7d);--minus:light-dark(#1c5cb8,#86b4ff);--act:light-dark(#101418,#eef1f4);--onact:light-dark(#fff,#101418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.in{max-width:860px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+h1{font-size:16px;margin:0}h2{font-size:20px;line-height:1.35;margin:32px 0 4px}h3{font-size:15px;margin:22px 0 6px}p{margin:0}
+.n{font-variant-numeric:tabular-nums;white-space:nowrap}.p{color:var(--plus)}.m{color:var(--minus)}.s{font-size:13.5px;color:var(--mute)}
+button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--minus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--key);color:var(--onkey);padding:calc(14px + env(safe-area-inset-top)) 0 20px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center}.top span{font-size:13px}#rl{min-height:44px;margin-block:-10px;padding:0 14px;border:1.5px solid currentColor;border-radius:99px;background:none;font-size:14px;font-weight:700;cursor:pointer}
+#next{font-size:clamp(23px,6.4vw,34px);font-weight:800;line-height:1.3;margin:14px 0 2px;text-wrap:balance}
+#cnt{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:14px;font-size:14px}#cnt b{font-size:22px;font-weight:800;margin-right:3px}
+</style>
+<header><div class="in"><div class="top"><h1>手法ボード</h1><button id="rl" type="button">再読み込み</button></div>
+<div id="next">読み込んでいます</div><p id="nexts"></p><div id="cnt"></div><p id="upd" style="font-size:13px;margin-top:8px"></p></div></header>
+<style>
+.note{background:var(--soft);border-radius:10px;padding:14px;margin-top:18px}
+.row{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;cursor:pointer}
+.row .a{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:baseline}.row b{font-weight:700;line-height:1.45}.row .v{font-size:21px;font-weight:800;text-align:right}
+.row .b{display:flex;justify-content:space-between;gap:12px;margin-top:4px}
+.tr{position:relative;height:8px;background:var(--line);border-radius:9px;margin-top:10px}.tr i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:9px;min-width:0}.tr u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--mute)}
+.warn{display:inline-block;background:var(--key);color:var(--onkey);border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700;margin-top:6px}
+.tag{display:inline-block;border:1.5px solid currentColor;border-radius:6px;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap}.tag.採用{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tag.候補{background:var(--key);color:var(--onkey);border-color:var(--key)}.tag.見送り{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chips button{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:99px;background:none;font-size:14px;font-weight:700}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px}textarea{min-height:92px;resize:vertical}
+label{display:block;font-size:14px;font-weight:700;margin:14px 0 5px}
+.go{width:100%;min-height:50px;border:0;border-radius:10px;background:var(--act);color:var(--onact);font-weight:700;margin-top:16px;cursor:pointer}.go:disabled{opacity:.5}.sub{width:100%;min-height:46px;border:0;background:none;color:var(--mute);font-weight:700;margin-top:6px;cursor:pointer}
+summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:3}nav .in{display:grid;grid-template-columns:repeat(4,1fr)}
+nav a{display:grid;place-items:center;min-height:58px;color:var(--mute);text-decoration:none;font-weight:700;font-size:15px;border-top:4px solid transparent}nav [aria-current=page]{color:var(--ink);border-color:var(--key)}
+</style>
+<main class="in">
+  <div id="err" class="note" role="alert" hidden></div>
+  <section id="v-live">
+    <h2>判定に向けて記録中</h2><p class="s">棒は、判定に必要な数がどこまでたまったか。縦線は途中確認。</p><div id="l1"></div>
+    <h2>比べながら記録中</h2><p class="s">合格ラインや日数を決めていないもの、または条件がそろった日だけ動くもの。</p><div id="l2"></div>
+    <div id="l3"></div>
+    <p class="note s">実際のお金で動かしているリードラグ戦略は、これまでどおり「リードラグ手帳」で管理します。ここには検証の結論だけを載せています。</p>
+  </section>
+  <section id="v-tests" hidden>
+    <h2>これまでの検証</h2>
+    <label for="q">さがす</label><input id="q" type="search" placeholder="例 逆張り、決算" autocomplete="off">
+    <div class="chips" id="chips" role="group" aria-label="判定でしぼる"></div>
+    <button class="go" id="addt" type="button" style="margin-top:4px">検証を追加する</button><div id="tl"></div>
+  </section>
+  <section id="v-plan" hidden>
+    <h2>これからの判定と確認</h2><div id="pl"></div><button class="go" id="addp" type="button">予定を追加する</button>
+  </section>
+  <section id="v-set" hidden>
+    <h2>接続先</h2><p class="s">リードラグ手帳と同じ方式です。URLと合言葉は、この端末にだけ保存されます。</p>
+    <form id="cf" novalidate><label for="cu">Apps Script ウェブアプリのURL</label><input id="cu" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"><label for="ct">合言葉（Code.gs の TOKEN）</label><input id="ct" autocomplete="off"><button class="go" type="submit">保存して接続を確かめる</button></form>
+    <p id="cm" class="note" role="status" hidden></p>
+    <h2>ホーム画面に置く</h2><p>Chromeの右上のメニュー（︙）から「ホーム画面に追加」を選びます。</p>
+    <p class="note s">データはスプレッドシート「手法ボード」から毎回読みます。最後に読んだ内容は端末に残るので、電波が悪いときも見られます。その間は保存できません。</p>
+  </section>
+</main>
+<nav aria-label="画面の切り替え"><div class="in"><a href="#live">仮想売買</a><a href="#tests">検証</a><a href="#plan">予定</a><a href="#set">設定</a></div></nav>
+<style>
+dialog{border:0;padding:0;width:100%;max-width:720px;max-height:100dvh;height:100dvh;margin:0 auto;background:var(--bg);color:var(--ink);overflow-y:auto}dialog::backdrop{background:rgb(0 0 0/.5)}
+@media(min-width:760px){dialog{height:auto;max-height:90vh;margin:auto;border-radius:14px}}
+.dh{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}.dh h2{margin:0;font-size:19px}.dh button{flex:none;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:99px;background:none;font-weight:700}
+#db{padding:14px 16px calc(32px + env(safe-area-inset-bottom))}
+.big{font-size:44px;font-weight:800;line-height:1.2}#chart{display:block;width:100%;height:210px;margin-top:10px}
+.cr{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.cr .s{grid-column:2}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:8px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.list{columns:2;column-gap:18px;font-size:14px;margin:4px 0;padding:0;list-style:none}@media(max-width:420px){.list{columns:1}}
+#toast{position:fixed;inset:auto 16px calc(80px + env(safe-area-inset-bottom));z-index:9;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 16px;font-weight:700}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button id="dx" type="button">閉じる</button></div><div id="db"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const jd=d=>d&&/^\d{4}-\d\d-\d\d/.test(d)?(d.slice(0,4)===today().slice(0,4)?'':d.slice(0,4)+'/')+Number(d.slice(5,7))+'/'+Number(d.slice(8,10)):'—';
+const sg=(v,d=2,u='%')=>(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('ja-JP',{minimumFractionDigits:d,maximumFractionDigits:d})+u;
+const cl=v=>v>0?'p':v<0?'m':'';
+const VS=['採用','候補','保留','見送り'],MS=['続ける','やめる候補','終了'];
+const D={live:{},tests:{},mine:{},plan:{}},S={tab:'live',f:'',q:'',open:null};let db=null,ready=false,off=false;
+const items=()=>['gh','pc'].flatMap(k=>D.live[k]?.items||[]);
+// 仮想売買の数字
+function calc(x){
+  const s=x.ser||[],o={n:s.length};
+  if(x.kind==='nav'){o.n=Math.max(0,s.length-1);o.c=s.map(r=>[r[0],(r[1]-1)*100]);o.u='%'}
+  else{let t=0;o.c=s.map(r=>[r[0],t+=r[1]]);o.u=x.kind==='yen'?'円':'%';o.w=s.length?s.filter(r=>r[1]>0).length/s.length*100:null}
+  o.v=o.c.length?o.c.at(-1)[1]:null;let k=0;o.dd=x.kind==='nav'?0:0;
+  if(x.kind==='nav'){let h=1;s.forEach(r=>{h=Math.max(h,r[1]);o.dd=Math.min(o.dd,(r[1]/h-1)*100)})}else o.c.forEach(r=>{k=Math.max(k,r[1]);o.dd=Math.min(o.dd,r[1]-k)});
+  if(x.kind==='event'){const e=(x.events||[]).filter(r=>r[1]!=='見送り');o.n=e.length;o.v=e.length?e.reduce((a,r)=>a+r[2]-r[3],0)/e.length:null;o.u='%';o.ev=1}
+  o.done=x.unit==='件'?x.count||0:o.n;o.young=x.unit==='件'?o.done<30:o.n<20;return o}
+const stale=x=>x.stopped?x.stopped:(x.kind==='day'||x.kind==='nav')&&x.last&&days(x.last,today())>8?'記録が'+jd(x.last)+'から止まっています':'';
+const val=o=>o.v==null?'—':sg(o.v,o.u==='円'?0:2,o.u);
+function row(x){const o=calc(x),st=stale(x),w=x.need?Math.min(100,o.done/x.need*100):0,ok=(x.crit||[]).filter(c=>c.ok===true).length,ju=(x.crit||[]).some(c=>c.ok!==null&&c.ok!==undefined);
+  return `<button class="row" type="button" data-live="${esc(x.id)}"><span class="a"><b>${esc(x.name)}</b><span class="v n ${o.young?'':cl(o.v)}">${val(o)}</span></span>
+  <span class="b s"><span>${o.ev?(o.n?'市場との差の平均・'+o.n+'件':'結果待ち'):x.unit==='件'?'売買 '+o.done+' / '+x.need+'件':o.n?(x.need?o.done+' / '+x.need+'日':o.n+'日')+(o.young?'・まだ判断できない':''):'記録待ち（'+jd(x.frm)+'から）'}</span><span>${ju&&!o.young?'合格ライン '+ok+' / '+x.crit.length:''}</span></span>
+  ${x.need>1?`<span class="tr" style="display:block"><i style="width:${w}%"></i>${x.mid?`<u style="left:${x.mid/x.need*100}%"></u>`:''}</span>`:''}${st?`<span class="warn">${esc(st)}</span>`:''}</button>`}
+function draw(){
+  const L=items(),end=x=>D.mine[x.id]?.state==='終了',on=L.filter(x=>!end(x));
+  const G1=on.filter(x=>x.need),G2=on.filter(x=>!x.need),G3=L.filter(end);
+  G1.sort((a,b)=>calc(b).done/b.need-calc(a).done/a.need);
+  $('l1').innerHTML=G1.map(row).join('')||'<p class="note">まだ記録がありません。</p>';$('l2').innerHTML=G2.map(row).join('');
+  $('l3').innerHTML=G3.length?`<h2>終了にしたもの</h2>${G3.map(row).join('')}`:'';
+  const T=Object.entries(D.tests),c=v=>T.filter(([,t])=>t.verdict===v).length;
+  $('chips').innerHTML=[['','すべて',T.length],...VS.map(v=>[v,v,c(v)])].map(([k,n,m])=>`<button type="button" data-f="${k}" aria-pressed="${S.f===k}">${n} ${m}</button>`).join('');
+  const q=S.q.trim().toLowerCase(),hit=T.filter(([,t])=>(!S.f||t.verdict===S.f)&&(!q||[t.name,t.concl,t.group,t.memo,t.src].join(' ').toLowerCase().includes(q))).sort((a,b)=>String(b[1].date).localeCompare(String(a[1].date)));
+  const gs=[...new Set(hit.map(([,t])=>t.group||'その他'))];
+  $('tl').innerHTML=gs.map(g=>`<h2>${esc(g)}</h2>`+hit.filter(([,t])=>(t.group||'その他')===g).map(([i,t])=>`<button class="row" type="button" data-test="${esc(i)}"><span class="a"><b>${esc(t.name)}</b><span class="tag ${VS.includes(t.verdict)?t.verdict:''}">${esc(t.verdict)}</span></span><span class="s" style="display:block;margin-top:4px">${esc(t.concl)}</span></button>`).join('')).join('')||'<p class="note">当てはまる検証がありません。</p>';
+  const P=Object.entries(D.plan).sort((a,b)=>String(a[1].date).localeCompare(String(b[1].date))),pr=([i,p])=>{const n=days(today(),p.date);return `<button class="row" type="button" data-plan="${esc(i)}"><span class="a"><b>${esc(p.name)}</b><span class="n" style="font-weight:800">${jd(p.date)}</span></span><span class="s">${p.done?'済み':n<0?-n+'日過ぎています':n===0?'今日':'あと'+n+'日'}</span></button>`};
+  const todo=P.filter(p=>!p[1].done),fin=P.filter(p=>p[1].done);
+  $('pl').innerHTML=(todo.map(pr).join('')||'<p class="note">予定はありません。</p>')+(fin.length?`<details><summary>済んだもの ${fin.length}件</summary>${fin.map(pr).join('')}</details>`:'');
+  if(!ready)return;
+  const nx=todo[0]?.[1],n=nx?days(today(),nx.date):0;$('next').textContent=nx?nx.name:'次の判定の予定はありません';
+  $('nexts').textContent=nx?'次の予定　'+jd(nx.date)+'　'+(n<0?-n+'日過ぎています':n===0?'今日':'あと'+n+'日'):'';
+  const sp=on.filter(stale).length;$('cnt').innerHTML=`<span><b>${on.length-sp}</b>記録中</span><span><b>${sp}</b>止まっている</span><span><b>${T.length}</b>検証</span>`;
+  const u=[D.live.pc?.updated,D.live.gh?.updated].filter(Boolean).sort()[0];$('upd').textContent=(u?'集計 '+jd(u)+' '+u.slice(11):'')+(off?'　前回読んだ内容です':'');
+}
+// 詳細
+const fld=(id,l,v,t='input',a='')=>`<label for="${id}">${l}</label>`+(t==='area'?`<textarea id="${id}">${esc(v)}</textarea>`:`<input id="${id}" value="${esc(v)}" ${a}>`);
+const sel=(id,l,o,v)=>`<label for="${id}">${l}</label><select id="${id}">${o.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
+function open(type,id,vals){
+  const b=$('db');let h='',t='';
+  if(type==='live'){
+    const x=items().find(y=>y.id===id);if(!x)return;const o=calc(x),m=D.mine[id]||{},pre=x.pre||[],ps=pre.reduce((a,r)=>a+r[1],0);t=x.name;
+    h=`<p>${esc(x.rule)}</p><p class="big n ${o.young?'':cl(o.v)}" style="margin-top:14px">${val(o)}</p><p class="s">${o.ev?'市場との差の平均':'累計'}・${esc(x.basis)}・${jd(x.frm)}から${o.n}${o.ev?'件':'日'}${o.young?'。まだ少ないので、良し悪しは判断できません。':''}</p>
+    ${stale(x)?`<span class="warn">${esc(stale(x))}</span>`:''}
+    ${o.c.length+pre.length>1?`<svg id="chart" role="img" aria-label="累計の推移"></svg><p class="s" id="lg"></p>`:''}
+    <h3>合格ライン</h3>${(x.crit||[]).map(c=>`<div class="cr"><b>${c.ok===true?(o.young?'今は届く':'届いている'):c.ok===false?'まだ':'未確認'}</b><span>${esc(c.t)}</span><span class="s">今　${esc(c.now)}</span></div>`).join('')}
+    ${o.ev||!o.n?'':`<h3>数字</h3><dl class="kv">${o.w!=null?`<dt>勝った日</dt><dd>${Math.round(o.w)}%</dd>`:''}<dt>最大の落ち込み</dt><dd>${sg(o.dd,o.u==='円'?0:2,o.u)}</dd>${(x.bench||[]).map(k=>`<dt>同じ期間の${esc(k.n)}</dt><dd>${sg((k.s.at(-1)[1]-1)*100)}</dd>`).join('')}</dl>`}
+    ${pre.length?`<p class="s">ルールを固定する前の${pre.length}日（参考）は ${sg(ps)}。判定には使いません。</p>`:''}
+    ${(x.events||[]).length?`<h3>1件ずつの結果</h3><dl class="kv">${x.events.slice().reverse().map(e=>`<dt>${jd(e[0])}　${esc(e[1])}</dt><dd class="n">${sg(e[2])}（市場 ${sg(e[3])}）</dd>`).join('')}</dl>`:''}
+    ${[['hold','持っている銘柄'],['wait','次の決算を待っている銘柄']].map(([k,n])=>(x[k]||[]).length?`<details><summary>${n} ${x[k].length}</summary><ul class="list">${x[k].map(y=>`<li>${esc(y)}</li>`).join('')}</ul></details>`:'').join('')}
+    <h3>注意</h3><p>${esc(x.note)}</p>${sel('m-state','自分の方針',MS,m.state||'続ける')}${fld('m-memo','メモ',m.memo||'','area')}<button class="go" id="save" type="button">方針とメモを保存する</button><p class="s" style="margin-top:8px">「終了」にしても、PCやGitHubの記録は止まりません。</p>`;
+  }else if(type==='test'){
+    const n=id==='new',x=n?{verdict:'候補',date:today()}:D.tests[id];if(!x)return;t=n?'検証を追加':x.name;
+    h=(n?'':`<span class="tag ${VS.includes(x.verdict)?x.verdict:''}">${esc(x.verdict)}</span> <span class="s">${jd(x.date)}・${esc(x.group)}</span><p style="margin-top:10px;font-size:18px;font-weight:700">${esc(x.concl)}</p>${(x.nums||[]).length?`<dl class="kv">${x.nums.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`:''}<p class="s">出どころ　${esc(x.src)}</p>${/^https:\/\//.test(x.link||'')?`<p><a href="${esc(x.link)}" target="_blank" rel="noopener" style="color:var(--minus);font-weight:700;display:inline-block;padding:10px 0">元の記録を開く</a></p>`:''}`)
+    +(n?fld('t-name','手法の名前',''):'')+sel('t-verdict','判定',VS,x.verdict)+fld('t-memo','メモ',x.memo||'','area')
+    +`${n?'':'<details><summary>名前や結論を直す</summary>'+fld('t-name','手法の名前',x.name)}${fld('t-concl','結論',x.concl||'','area')}${fld('t-group','分類',x.group||'','input','list="gl"')}<datalist id="gl">${[...new Set(Object.values(D.tests).map(y=>y.group))].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>${fld('t-date','日付',x.date,'input','type="date"')}${fld('t-src','出どころ',x.src||'')}${fld('t-link','リンク',x.link||'','input','inputmode="url" placeholder="https://"')}${fld('t-nums','数字（1行に「項目：値」）',(x.nums||[]).map(r=>r.join('：')).join('\n'),'area')}${n?'':'</details>'}`
+    +`<button class="go" id="save" type="button">${n?'追加する':'保存する'}</button>${n?'':'<button class="sub" id="del" type="button">この検証を消す</button>'}`;
+  }else{
+    const n=id==='new',x=n?{date:today()}:D.plan[id];if(!x)return;t=n?'予定を追加':'予定';
+    h=fld('p-name','内容',x.name||'')+fld('p-date','日付',x.date,'input','type="date"')+`<button class="go" id="save" type="button">${n?'追加する':'保存する'}</button>${n?'':`<button class="sub" id="fin" type="button">${x.done?'まだ済んでいないに戻す':'済みにする'}</button><button class="sub" id="del" type="button">この予定を消す</button>`}`;
+  }
+  $('dt').textContent=t;b.innerHTML=h;S.open=[type,id];if(vals)for(const k in vals)if($(k))$(k).value=vals[k];
+  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;if($('chart'))chart(id);
+  $('save').onclick=()=>save(type,id);if($('del'))$('del').onclick=e=>{const k=e.currentTarget;if(k.dataset.y)put('消しました',()=>db.doc((type==='test'?'tests/':'plan/')+id).delete());else{k.dataset.y=1;k.textContent='もう一度押すと消えます（元に戻せません）'}};
+  if($('fin'))$('fin').onclick=()=>put(D.plan[id].done?'戻しました':'済みにしました',()=>db.doc('plan/'+id).update({done:!D.plan[id].done}));
+}
+const g=i=>$(i)?.value.trim()??'';
+function save(type,id){
+  const nid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(type==='live')return put('保存しました',()=>db.doc('mine/'+id).set({state:g('m-state'),memo:g('m-memo'),at:today()}));
+  if(type==='plan'){if(!g('p-name')||!g('p-date'))return toast('内容と日付を入れてください');const v={name:g('p-name'),date:g('p-date')};return put('保存しました',()=>id==='new'?db.doc('plan/'+nid()).set({...v,done:false,live:''}):db.doc('plan/'+id).update(v))}
+  if(!g('t-name'))return toast('手法の名前を入れてください');if(g('t-link')&&!/^https:\/\//.test(g('t-link')))return toast('リンクは https:// から入れてください');
+  const v={name:g('t-name'),verdict:g('t-verdict'),memo:g('t-memo'),concl:g('t-concl'),group:g('t-group')||'その他',date:g('t-date')||today(),src:g('t-src'),link:g('t-link'),nums:g('t-nums').split('\n').map(r=>r.split(/[:：]/)).filter(r=>r[0].trim()).map(r=>[r[0].trim(),r.slice(1).join('：').trim()])};
+  put(id==='new'?'追加しました':'保存しました',()=>id==='new'?db.doc('tests/'+nid()).set({...v,by:'本人'}):db.doc('tests/'+id).update(v));
+}
+let busy=false;async function put(msg,f){if(busy)return;if(!db)return toast('保存できません。「設定」で接続先を入れてください');busy=true;$('save').disabled=true;try{await f();S.open=null;$('dlg').close();toast(msg)}catch(e){toast('保存できたか確かめられませんでした。'+why(e))}busy=false;if($('save'))$('save').disabled=false}
+let tt;function toast(m){const e=$('toast');($('dlg').open?$('dlg'):document.body).append(e);e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3500)}
+// 折れ線：固定前は細い灰色、固定後は太い線
+function chart(id){
+  const x=items().find(y=>y.id===id),sv=$('chart');if(!x||!sv)return;const o=calc(x);let t=0;const pre=(x.pre||[]).map(r=>[r[0],t+=r[1]]),W=sv.clientWidth||340,H=210,B=(x.bench||[]).map(k=>k.s.map(r=>(r[1]-1)*100));
+  const sh=o.c.map(r=>r[1]),n=pre.length+sh.length,all=[0,...pre.map(r=>r[1]),...sh,...B.flat()];let lo=Math.min(...all),hi=Math.max(...all);const pd=(hi-lo||1)*.12;lo-=pd;hi+=pd;
+  const X=i=>8+i/Math.max(1,n-1)*(W-16),Y=v=>18+(hi-v)/(hi-lo)*(H-44),ln=(a,k,c,w,d='')=>a.length?`<polyline points="${a.map((v,i)=>X(i+k)+','+Y(v)).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" ${d} stroke-linejoin="round" stroke-linecap="round"/>`+(a.length===1?`<circle cx="${X(k)}" cy="${Y(a[0])}" r="4" fill="${c}"/>`:''):'';
+  const dts=[...pre,...o.c].map(r=>r[0]);sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  sv.innerHTML=`<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-width="1.5"/>${pre.length&&sh.length?`<line x1="${X(pre.length)-4}" x2="${X(pre.length)-4}" y1="8" y2="${H-24}" stroke="var(--mute)" stroke-dasharray="3 4"/>`:''}${ln(pre.map(r=>r[1]),0,'var(--mute)',2)}${B.map((a,i)=>ln(a,0,'var(--mute)',1.5,`stroke-dasharray="${['6 4','2 4','10 4 2 4'][i]}"`)).join('')}${ln(sh,pre.length,'var(--ink)',3)}<text x="2" y="${H-4}" font-size="13" fill="var(--mute)">${jd(dts[0])}</text><text x="${W-2}" y="${H-4}" font-size="13" text-anchor="end" fill="var(--mute)">${jd(dts.at(-1))}</text><text x="${W-2}" y="${Y(0)+16}" font-size="13" text-anchor="end" fill="var(--mute)">0${o.u}</text>`;
+  $('lg').textContent=pre.length?'細い灰色はルールを固定する前（参考）。'+(sh.length?'太い線が判定に使う分。':'判定に使う分はまだありません。'):B.length?'太い線がこの手法。破線は '+x.bench.map((k,i)=>k.n+['（長い破線）','（点線）','（一点鎖線）'][i]).join('、'):'';
+}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-live],[data-test],[data-plan],[data-f]');if(!r)return;const d=r.dataset;if('f'in d){S.f=d.f;draw();$('chips').querySelector(`[data-f="${S.f}"]`)?.focus()}else if(d.live)open('live',d.live);else if(d.test)open('test',d.test);else open('plan',d.plan)});
+$('addt').onclick=()=>open('test','new');$('addp').onclick=()=>open('plan','new');$('dx').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{S.open=null;document.body.append($('toast'))});
+$('q').addEventListener('input',e=>{S.q=e.target.value;draw()});
+function tab(){const h=location.hash.slice(1),t=['live','tests','plan','set'].includes(h)?h:'live';if(t!==S.tab)scrollTo(0,0);S.tab=t;['live','tests','plan','set'].forEach(k=>$('v-'+k).hidden=k!==t);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+addEventListener('hashchange',tab);new ResizeObserver(()=>{if(S.open?.[0]==='live')chart(S.open[1])}).observe($('dlg'));
+const fail=m=>{$('err').textContent=m;$('err').hidden=false;if(!ready)$('next').textContent='読み込めませんでした'};
+// 接続（Apps Script。URLと合言葉はこの端末だけ）
+const st={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const MSG={nocfg:'「設定」で、Apps ScriptのURLと合言葉を入れてください。',unauthorized:'合言葉が一致しません。「設定」で入れ直してください。',network:'つながりませんでした。電波か、「設定」のURLを確かめてください。',timeout:'応答がありませんでした。少し待ってから「再読み込み」を押してください。',badres:'Apps Scriptから正しい答えが返ってきません。デプロイの「アクセスできるユーザー」が「全員」か確かめてください。'};
+const why=e=>MSG[e.message]||'エラー：'+e.message;
+async function api(action,body,c=st.get('sb-cfg')){
+  if(!c?.url||!c?.token)throw Error('nocfg');const ac=new AbortController(),t=setTimeout(()=>ac.abort(),45000);let j;
+  try{let q;try{q=body?await fetch(c.url,{signal:ac.signal,method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:c.token,...body})}):await fetch(c.url+'?action='+action+'&token='+encodeURIComponent(c.token),{signal:ac.signal})}catch(e){throw Error(e.name==='AbortError'?'timeout':'network')}
+    try{j=await q.json()}catch(e){throw Error(e.name==='AbortError'?'timeout':'badres')}}finally{clearTimeout(t)}
+  if(!j.ok)throw Error(j.error||'不明');return j}
+const keep=()=>st.set('sb-last',D);
+function take(d){
+  D.tests=Object.fromEntries(d.tests.map(r=>[r[0],{date:r[1],group:r[2],name:r[3],verdict:r[4],concl:r[5],nums:r[6]?r[6].split('\n').map(x=>{const k=x.split('：');return[k[0],k.slice(1).join('：')]}):[],src:r[7],link:r[8],memo:r[9]}]));
+  D.plan=Object.fromEntries(d.plan.map(r=>[r[0],{date:r[1],name:r[2],live:r[3],done:r[4]==='済'}]));D.mine=Object.fromEntries(d.mine.map(r=>[r[0],{state:r[1],memo:r[2],at:r[3]}]));
+  D.live={};d.live.forEach(r=>{try{const x=JSON.parse(r[4]);(D.live[r[1]]??={items:[],updated:r[2]}).items.push(x)}catch{}});keep()}
+const pack={tests:v=>[v.date,v.group,v.name,v.verdict,v.concl,(v.nums||[]).map(n=>n.join('：')).join('\n'),v.src,v.link,v.memo],plan:v=>[v.date,v.name,v.live||'',v.done?'済':''],mine:v=>[v.state,v.memo,v.at]};
+db={doc:p=>{const [k,i]=p.split('/'),w=async v=>{await api('save',{kind:k,id:i,row:pack[k](v)});D[k][i]=v;keep();draw()};return{set:w,update:v=>w({...D[k][i],...v}),delete:async()=>{await api('delete',{kind:k,id:i});delete D[k][i];keep();draw()}}}};
+let loading=false;async function load(){
+  if(loading)return;loading=true;$('rl').disabled=true;$('rl').textContent='読み込み中';
+  try{take((await api('data')).data);off=false;ready=true;$('err').hidden=true}
+  catch(e){off=ready;fail(why(e));if(e.message==='nocfg'){$('next').textContent='はじめに接続先を設定します';if(S.tab!=='set')location.hash='set'}}
+  loading=false;$('rl').disabled=false;$('rl').textContent='再読み込み';draw()}
+$('rl').onclick=load;const c0=st.get('sb-cfg');if(c0){$('cu').value=c0.url;$('ct').value=c0.token}
+$('cf').onsubmit=async e=>{e.preventDefault();const c={url:g('cu'),token:g('ct')},m=x=>{$('cm').textContent=x;$('cm').hidden=false};
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(c.url))return m('URLは https://script.google.com/macros/s/…/exec の形で入れてください。');if(!c.token)return m('合言葉を入れてください。');
+  m('確かめています');try{await api('ping',null,c);st.set('sb-cfg',c);m('つながりました。');await load();if(ready&&!off)location.hash='live'}catch(e){m(why(e))}};
+const old=st.get('sb-last');if(old?.tests){Object.assign(D,old);ready=true;off=true}
+tab();draw();load();
+let seen=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!S.open&&Date.now()-seen>6e5){seen=Date.now();load()}});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script></body></html>
