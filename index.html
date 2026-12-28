@@ -32,6 +32,11 @@ header{background:var(--key);color:var(--onkey);padding:calc(14px + env(safe-are
 .row .a{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:baseline}.row b{font-weight:700;line-height:1.45}.row .v{font-size:21px;font-weight:800;text-align:right}
 .row .b{display:flex;justify-content:space-between;gap:12px;margin-top:4px}
 .tr{position:relative;height:8px;background:var(--line);border-radius:9px;margin-top:10px}.tr i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:9px;min-width:0}.tr u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--mute)}
+.gh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:30px 0 0}.gh h2{margin:0}.gh+.s{margin-top:2px}
+.card{display:block;width:100%;text-align:left;background:var(--soft);border:0;border-radius:14px;padding:16px;margin-top:12px;cursor:pointer}.card b{display:block;font-weight:700;line-height:1.45}
+.card .g{display:grid;grid-template-columns:auto minmax(0,150px);justify-content:space-between;gap:14px;align-items:end;margin-top:6px}.card .v{display:block;font-size:32px;font-weight:800;line-height:1.2}.card svg{display:block;width:100%;height:52px}
+.card .b{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;margin-top:10px}.card .tr{background:var(--line)}
+.li{display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:center;width:100%;min-height:56px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0;cursor:pointer}.li b{font-size:15.5px;font-weight:500;line-height:1.4;text-wrap:pretty}.li .r{text-align:right;line-height:1.35}.li .r .v{display:block;font-size:16px;font-weight:700}.li .warn{justify-self:start}
 .warn{display:inline-block;background:var(--key);color:var(--onkey);border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700;margin-top:6px}
 .tag{display:inline-block;border:1.5px solid currentColor;border-radius:6px;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap}.tag.採用{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tag.候補{background:var(--key);color:var(--onkey);border-color:var(--key)}.tag.見送り{color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chips button{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:99px;background:none;font-size:14px;font-weight:700}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -45,9 +50,7 @@ nav a{display:grid;place-items:center;min-height:58px;color:var(--mute);text-dec
 <main class="in">
   <div id="err" class="note" role="alert" hidden></div>
   <section id="v-live">
-    <h2>判定に向けて記録中</h2><p class="s">棒は、判定に必要な数がどこまでたまったか。縦線は途中確認。</p><div id="l1"></div>
-    <h2>比べながら記録中</h2><p class="s">合格ラインや日数を決めていないもの、または条件がそろった日だけ動くもの。</p><div id="l2"></div>
-    <div id="l3"></div>
+    <div id="l0"></div>
     <p class="note s">実際のお金で動かしているリードラグ戦略は、これまでどおり「リードラグ手帳」で管理します。ここには検証の結論だけを載せています。</p>
   </section>
   <section id="v-tests" hidden>
@@ -103,16 +106,21 @@ function calc(x){
   o.done=x.unit==='件'?x.count||0:o.n;o.young=x.unit==='件'?o.done<30:o.n<20;return o}
 const stale=x=>x.stopped?x.stopped:(x.kind==='day'||x.kind==='nav')&&x.last&&days(x.last,today())>8?'記録が'+jd(x.last)+'から止まっています':'';
 const val=o=>o.v==null?'—':sg(o.v,o.u==='円'?0:2,o.u);
-function row(x){const o=calc(x),st=stale(x),w=x.need?Math.min(100,o.done/x.need*100):0,ok=(x.crit||[]).filter(c=>c.ok===true).length,ju=(x.crit||[]).some(c=>c.ok!==null&&c.ok!==undefined);
-  return `<button class="row" type="button" data-live="${esc(x.id)}"><span class="a"><b>${esc(x.name)}</b><span class="v n ${o.young?'':cl(o.v)}">${val(o)}</span></span>
-  <span class="b s"><span>${o.ev?(o.n?'市場との差の平均・'+o.n+'件':'結果待ち'):x.unit==='件'?'売買 '+o.done+' / '+x.need+'件':o.n?(x.need?o.done+' / '+x.need+'日':o.n+'日')+(o.young?'・まだ判断できない':''):'記録待ち（'+jd(x.frm)+'から）'}</span><span>${ju&&!o.young?'合格ライン '+ok+' / '+x.crit.length:''}</span></span>
-  ${x.need>1?`<span class="tr" style="display:block"><i style="width:${w}%"></i>${x.mid?`<u style="left:${x.mid/x.need*100}%"></u>`:''}</span>`:''}${st?`<span class="warn">${esc(st)}</span>`:''}</button>`}
+// 一覧：判断できる数がたまったものは大きく、まだのものは1行で
+const stage=x=>{const o=calc(x);return !o.young?1:o.done||(o.n&&x.unit!=='件')?2:3};
+const prog=(x,o)=>o.ev?o.n+'件':(x.need?o.done+' / '+x.need:o.n)+(x.unit==='件'?'件':'日');
+function spark(o){const a=[0,...o.c.map(r=>r[1])],lo=Math.min(...a),hi=Math.max(...a),X=i=>3+i/(a.length-1)*144,Y=v=>5+(hi-v)/((hi-lo)||1)*42;
+  return `<svg viewBox="0 0 150 52" aria-hidden="true"><line x1="0" x2="150" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)" stroke-dasharray="2 4"/><polyline points="${a.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(a.length-1)}" cy="${Y(a.at(-1))}" r="3.2" fill="var(--ink)"/></svg>`}
+function row(x){const o=calc(x),st=stale(x),k=stage(x),w=st?`<span class="warn">${esc(st)}</span>`:'';
+  if(k===1){const cr=x.crit||[],ju=cr.some(c=>c.ok===true||c.ok===false),e=(x.events||[]).filter(r=>r[1]!=='見送り');
+    return `<button class="card" type="button" data-live="${esc(x.id)}"><b>${esc(x.name)}</b><span class="g"><span><span class="v n ${cl(o.v)}">${val(o)}</span><span class="s">${o.ev?'市場との差（1件平均）':'累計'}</span></span>${o.c.length>1?spark(o):''}</span>
+    <span class="b s"><span>${prog(x,o)}${o.ev?'・市場に勝ち '+Math.round(e.filter(r=>r[2]>r[3]).length/e.length*100)+'%':x.need?'たまった':''}</span>${ju?`<span>合格ライン ${cr.length}つ中 ${cr.filter(c=>c.ok===true).length}つ達成</span>`:''}</span>${x.need>1?`<span class="tr" style="display:block"><i style="width:${Math.min(100,o.done/x.need*100)}%"></i></span>`:''}${w}</button>`}
+  const wait=x.frm>today()?jd(x.frm)+'から':x.unit==='件'?'売買待ち':'記録待ち';
+  return `<button class="li" type="button" data-live="${esc(x.id)}"><b>${esc(x.name)}</b><span class="r">${k===2?`<span class="v n">${val(o)}</span><span class="s n">${prog(x,o)}${o.ev?'の平均':''}</span>`:`<span class="s n">${wait}</span>`}</span>${w}</button>`}
 function draw(){
   const L=items(),end=x=>D.mine[x.id]?.state==='終了',on=L.filter(x=>!end(x));
-  const G1=on.filter(x=>x.need),G2=on.filter(x=>!x.need),G3=L.filter(end);
-  G1.sort((a,b)=>calc(b).done/b.need-calc(a).done/a.need);
-  $('l1').innerHTML=G1.map(row).join('')||'<p class="note">まだ記録がありません。</p>';$('l2').innerHTML=G2.map(row).join('');
-  $('l3').innerHTML=G3.length?`<h2>終了にしたもの</h2>${G3.map(row).join('')}`:'';
+  const sec=(t,d,l)=>l.length?`<div class="gh"><h2>${t}</h2><span class="s n">${l.length}件</span></div>${d?`<p class="s">${d}</p>`:''}${l.map(row).join('')}`:'',by=k=>on.filter(x=>stage(x)===k).sort((a,b)=>calc(b).n-calc(a).n);
+  $('l0').innerHTML=sec('成績が見えてきた','',by(1))+sec('始まったばかり','数が少ないので、数字はまだ参考です。',by(2))+sec('これから','',by(3).sort((a,b)=>String(a.frm).localeCompare(String(b.frm))))+sec('終了にしたもの','',L.filter(end))||'<p class="note">まだ記録がありません。</p>';
   const T=Object.entries(D.tests),c=v=>T.filter(([,t])=>t.verdict===v).length;
   $('chips').innerHTML=[['','すべて',T.length],...VS.map(v=>[v,v,c(v)])].map(([k,n,m])=>`<button type="button" data-f="${k}" aria-pressed="${S.f===k}">${n} ${m}</button>`).join('');
   const q=S.q.trim().toLowerCase(),hit=T.filter(([,t])=>(!S.f||t.verdict===S.f)&&(!q||[t.name,t.concl,t.group,t.memo,t.src].join(' ').toLowerCase().includes(q))).sort((a,b)=>String(b[1].date).localeCompare(String(a[1].date)));
