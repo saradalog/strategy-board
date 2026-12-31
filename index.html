@@ -127,6 +127,10 @@ const FAM=[
  ['決算・急落・季節',[
   ['pead','決算のあとの5日間','決算への反応が続くかをねらう、買いと売りの2つです。',{pead:'好決算を買う（PEAD）',short:'反応が悪い銘柄を売る'}],
   ['tone','決算の言葉が明るい会社（前回より良くなった）'],['dip','急落からの戻り（次の決算で無事を確認）'],['yearend','年末に売られた株の反発（2026年）']]],
+ ['信用の枠（リードラグの代わりの候補）',[
+  ['mg_ls','割安な株を買い、割高な株を売る','同じ金額ずつ買いと売りを持つので、市場全体の上げ下げの影響が小さくなります。違いは、何を売るかです。',{mg_ls:'割高30を売る（基本）',mg_half:'割高30とTOPIXを半分ずつ売る',mg_lt:'TOPIXを売る'}],
+  ['mg_heavy','信用買いがたまった株を売る','信用で買った人が多く、あとで売りが出やすい30銘柄を売り、同じ金額のTOPIXを買います。',{mg_heavy:'買い残が多い30銘柄',mg_loss:'そのうち、含み損の30銘柄'}],
+  ['mg_squeeze','空売りの買い戻しに乗る（空売りが多い会社の好決算）'],['mg_yutai','優待クロス（優待だけ取る）']]],
  ['AI時代の狙いどころ',[
   ['ai_messy','AIやプロの資金が入りにくい株','売買が少ない・複雑・すぐに結果が出ない会社を、30銘柄ずつ長く持ちます。下の2つは組み合わせです。',{ai_messy:'複雑で面倒な会社（持ち株や現金が多い）',ai_thin:'売買が少ない割安株',ai_wait:'結果が出るまで3年待つ（先行投資で減益）',ai_trio:'上の3つを3分の1ずつ',ai_unseen:'売買が少ない＋資産が多い＋値動きが小さい'}],
   ['ai_quiet','すぐには値段に入らない変化','小さな会社の好決算や、会社の作り替え、自分の目で見た変化を追います。',{ai_quiet:'小さな会社の好決算',ai_change:'社長交代・事業の売却・分割',ai_field:'現場で気づいたこと（自分で書く）'}],
@@ -158,7 +162,7 @@ function fam(f){
 // ランキング：長く持つものは市場（TOPIXなど）との差、日計りは損益の累計、1件ずつのものは市場との差の平均。
 // 円の成績（元手が決まっていない）・まだ売買がないもの・1回で終わるものは入れない。プラスのものだけを最大5つ
 function score(x){const o=calc(x);if(x.kind==='yen'||x.need===1||stale(x)||o.v==null||!o.n||(x.unit==='件'&&!o.done))return null;
-  if(x.kind!=='nav')return{v:o.v,o,t:o.ev?'市場との差・'+o.n+'件の平均':'累計・'+o.n+'日'};
+  if(x.kind!=='nav')return{v:o.v,o,t:o.ev?(x.vn?'使った資金に対して・':'市場との差・')+o.n+'件の平均':'累計・'+o.n+'日'};
   const k=(x.bench||[]).find(b=>/TOPIX|市場|1306/.test(b.n)&&b.s.length);if(!k)return null;
   return{v:o.v-(k.s.at(-1)[1]/k.s[0][1]-1)*100,o,t:'市場との差・'+o.n+'日'}}
 const short=x=>{const [f,k]=nm(x).split('：'),m=/^(.+?)（([^（）]*)）$/.exec(k||f),n=m?m[1]:k||f,sub=[k&&!/^(ll|rebound|combo)$/.test(x.id)?f:'',m?m[2]:''].filter(Boolean).join('・');return x.id==='combo'?[f,'']:[n,sub]};
@@ -190,14 +194,14 @@ function open(type,id,vals){
   const b=$('db');let h='',t='';
   if(type==='live'){
     const x=items().find(y=>y.id===id);if(!x)return;const o=calc(x),m=D.mine[id]||{},pre=x.pre||[],ps=pre.reduce((a,r)=>a+r[1],0);t=nm(x);
-    h=`<p>${esc(x.rule)}</p>${t!==x.name?`<p class="s">元の名前　${esc(x.name)}</p>`:''}<p class="big n ${o.young?'':cl(o.v)}" style="margin-top:14px">${val(o)}</p><p class="s">${o.ev?'市場との差の平均':'累計'}・${esc(x.basis)}・${jd(x.frm)}から${o.n}${o.ev?'件':'日'}${o.young?'。まだ少ないので、良し悪しは判断できません。':''}</p>
+    h=`<p>${esc(x.rule)}</p>${t!==x.name?`<p class="s">元の名前　${esc(x.name)}</p>`:''}<p class="big n ${o.young?'':cl(o.v)}" style="margin-top:14px">${val(o)}</p><p class="s">${o.ev?esc(x.vn||'市場との差の平均'):'累計'}・${esc(x.basis)}・${jd(x.frm)}から${o.n}${o.ev?'件':'日'}${o.young?'。まだ少ないので、良し悪しは判断できません。':''}</p>
     ${stale(x)?`<span class="warn">${esc(stale(x))}</span>`:''}
     ${o.c.length+pre.length>1?`<svg id="chart" role="img" aria-label="累計の推移"></svg><p class="s" id="lg"></p>`:''}
     <h3>合格ライン</h3>${(x.crit||[]).map(c=>`<div class="cr"><b>${c.ok===true?(o.young?'今は届く':'届いている'):c.ok===false?'まだ':'未確認'}</b><span>${esc(c.t)}</span><span class="s">今　${esc(c.now)}</span></div>`).join('')}
     ${o.ev||!o.n?'':`<h3>数字</h3><dl class="kv">${o.w!=null?`<dt>勝った日</dt><dd>${Math.round(o.w)}%</dd>`:''}<dt>最大の落ち込み</dt><dd>${sg(o.dd,o.u==='円'?0:2,o.u)}</dd>${(x.bench||[]).map(k=>`<dt>同じ期間の${esc(k.n)}</dt><dd>${sg((k.s.at(-1)[1]-1)*100)}</dd>`).join('')}</dl>`}
     ${pre.length?`<p class="s">ルールを固定する前の${pre.length}日（参考）は ${sg(ps)}。判定には使いません。</p>`:''}
     ${(x.events||[]).length?`<h3>1件ずつの結果</h3><dl class="kv">${x.events.slice().reverse().map(e=>`<dt>${jd(e[0])}　${esc(e[1])}</dt><dd class="n">${sg(e[2])}（市場 ${sg(e[3])}）</dd>`).join('')}</dl>`:''}
-    ${[['hold','持っている銘柄'],['wait','次の決算を待っている銘柄']].map(([k,n])=>(x[k]||[]).length?`<details><summary>${n} ${x[k].length}</summary><ul class="list">${x[k].map(y=>`<li>${esc(y)}</li>`).join('')}</ul></details>`:'').join('')}
+    ${[['hold','持っている銘柄'],['wait','次の決算を待っている銘柄']].map(([k,n])=>(x[k]||[]).length?`<details><summary>${esc(k==='wait'&&x.wn||n)} ${x[k].length}</summary><ul class="list">${x[k].map(y=>`<li>${esc(y)}</li>`).join('')}</ul></details>`:'').join('')}
     <h3>注意</h3><p>${esc(x.note)}</p>${sel('m-state','自分の方針',MS,m.state||'続ける')}${fld('m-memo','メモ',m.memo||'','area')}<button class="go" id="save" type="button">方針とメモを保存する</button><p class="s" style="margin-top:8px">「終了」にしても、PCやGitHubの記録は止まりません。</p>`;
   }else if(type==='test'){
     const n=id==='new',x=n?{verdict:'候補',date:today()}:D.tests[id];if(!x)return;t=n?'検証を追加':x.name;
