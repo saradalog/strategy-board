@@ -32,11 +32,13 @@ header{background:var(--key);color:var(--onkey);padding:calc(14px + env(safe-are
 .row .a{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:baseline}.row b{font-weight:700;line-height:1.45}.row .v{font-size:21px;font-weight:800;text-align:right}
 .row .b{display:flex;justify-content:space-between;gap:12px;margin-top:4px}
 .tr{position:relative;height:8px;background:var(--line);border-radius:9px;margin-top:10px}.tr i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:9px;min-width:0}.tr u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--mute)}
-.gh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:30px 0 0}.gh h2{margin:0}.gh+.s{margin-top:2px}
-.card{display:block;width:100%;text-align:left;background:var(--soft);border:0;border-radius:14px;padding:16px;margin-top:12px;cursor:pointer}.card b{display:block;font-weight:700;line-height:1.45}
-.card .g{display:grid;grid-template-columns:auto minmax(0,150px);justify-content:space-between;gap:14px;align-items:end;margin-top:6px}.card .v{display:block;font-size:32px;font-weight:800;line-height:1.2}.card svg{display:block;width:100%;height:52px}
-.card .b{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;margin-top:10px}.card .tr{background:var(--line)}
 .li{display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:center;width:100%;min-height:56px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0;cursor:pointer}.li b{font-size:15.5px;font-weight:500;line-height:1.4;text-wrap:pretty}.li .r{text-align:right;line-height:1.35}.li .r .v{display:block;font-size:16px;font-weight:700}.li .warn{justify-self:start}
+.fs{margin-top:30px}.fs h2{margin:0 0 2px}
+.fam{border-bottom:1px solid var(--line)}.fh{display:grid;grid-template-columns:1fr auto 18px;gap:0 10px;align-items:center;width:100%;min-height:68px;padding:12px 0;text-align:left;background:none;border:0;cursor:pointer}
+.fh b{display:block;font-size:16.5px;font-weight:700;line-height:1.4;text-wrap:pretty}.fh .r{text-align:right;line-height:1.35}.fh .v{display:block;font-size:20px;font-weight:800}.fh .cv{width:18px;height:18px;color:var(--mute);transition:transform .15s}.fh[aria-expanded=false] .cv{transform:rotate(90deg)}.fh[aria-expanded=true] .cv{transform:rotate(-90deg)}
+.fh .tr{grid-column:1/-1;height:5px;margin-top:9px}.fh .warn{justify-self:start}
+.kids{background:var(--soft);border-radius:12px;padding:12px 14px 4px;margin:0 0 14px}.kids .li:last-child{border-bottom:0}.kids .li b small{display:inline-block;margin-left:7px;padding:0 6px;border:1px solid currentColor;border-radius:5px;font-size:12px;font-weight:700;color:var(--mute);vertical-align:1px}
+.tg{border-bottom:1px solid var(--line)}.tg summary{display:grid;grid-template-columns:1fr auto 18px;gap:10px;align-items:center;min-height:60px;list-style:none;font-size:17px}.tg summary::-webkit-details-marker{display:none}.tg summary .cv{width:18px;height:18px;color:var(--mute);transform:rotate(90deg)}.tg[open] summary .cv{transform:rotate(-90deg)}.tg .row:last-child{border-bottom:0}
 .warn{display:inline-block;background:var(--key);color:var(--onkey);border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700;margin-top:6px}
 .tag{display:inline-block;border:1.5px solid currentColor;border-radius:6px;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap}.tag.採用{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tag.候補{background:var(--key);color:var(--onkey);border-color:var(--key)}.tag.見送り{color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chips button{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:99px;background:none;font-size:14px;font-weight:700}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -90,10 +92,10 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
 const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 const jd=d=>d&&/^\d{4}-\d\d-\d\d/.test(d)?(d.slice(0,4)===today().slice(0,4)?'':d.slice(0,4)+'/')+Number(d.slice(5,7))+'/'+Number(d.slice(8,10)):'—';
-const sg=(v,d=2,u='%')=>(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('ja-JP',{minimumFractionDigits:d,maximumFractionDigits:d})+u;
+const sg=(v,d=2,u='%')=>(Math.abs(v)<.5/10**d?'':v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('ja-JP',{minimumFractionDigits:d,maximumFractionDigits:d})+u;
 const cl=v=>v>0?'p':v<0?'m':'';
 const VS=['採用','候補','保留','見送り'],MS=['続ける','やめる候補','終了'];
-const D={live:{},tests:{},mine:{},plan:{}},S={tab:'live',f:'',q:'',open:null};let db=null,ready=false,off=false;
+const D={live:{},tests:{},mine:{},plan:{}},S={tab:'live',f:'',q:'',open:null,fam:new Set(),tg:new Set()};let db=null,ready=false,off=false;
 const items=()=>['gh','pc'].flatMap(k=>D.live[k]?.items||[]);
 // 仮想売買の数字
 function calc(x){
@@ -106,26 +108,54 @@ function calc(x){
   o.done=x.unit==='件'?x.count||0:o.n;o.young=x.unit==='件'?o.done<30:o.n<20;return o}
 const stale=x=>x.stopped?x.stopped:(x.kind==='day'||x.kind==='nav')&&x.last&&days(x.last,today())>8?'記録が'+jd(x.last)+'から止まっています':'';
 const val=o=>o.v==null?'—':sg(o.v,o.u==='円'?0:2,o.u);
-// 一覧：判断できる数がたまったものは大きく、まだのものは1行で
+// 1＝判断できる数がたまった、2＝始まったばかり、3＝これから
 const stage=x=>{const o=calc(x);return !o.young?1:o.done||(o.n&&x.unit!=='件')?2:3};
 const prog=(x,o)=>o.ev?o.n+'件':(x.need?o.done+' / '+x.need:o.n)+(x.unit==='件'?'件':'日');
-function spark(o){const a=[0,...o.c.map(r=>r[1])],lo=Math.min(...a),hi=Math.max(...a),X=i=>3+i/(a.length-1)*144,Y=v=>5+(hi-v)/((hi-lo)||1)*42;
-  return `<svg viewBox="0 0 150 52" aria-hidden="true"><line x1="0" x2="150" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)" stroke-dasharray="2 4"/><polyline points="${a.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(a.length-1)}" cy="${Y(a.at(-1))}" r="3.2" fill="var(--ink)"/></svg>`}
-function row(x){const o=calc(x),st=stale(x),k=stage(x),w=st?`<span class="warn">${esc(st)}</span>`:'';
-  if(k===1){const cr=x.crit||[],ju=cr.some(c=>c.ok===true||c.ok===false),e=(x.events||[]).filter(r=>r[1]!=='見送り');
-    return `<button class="card" type="button" data-live="${esc(x.id)}"><b>${esc(x.name)}</b><span class="g"><span><span class="v n ${cl(o.v)}">${val(o)}</span><span class="s">${o.ev?'市場との差（1件平均）':'累計'}</span></span>${o.c.length>1?spark(o):''}</span>
-    <span class="b s"><span>${prog(x,o)}${o.ev?'・市場に勝ち '+Math.round(e.filter(r=>r[2]>r[3]).length/e.length*100)+'%':x.need?'たまった':''}</span>${ju?`<span>合格ライン ${cr.length}つ中 ${cr.filter(c=>c.ok===true).length}つ達成</span>`:''}</span>${x.need>1?`<span class="tr" style="display:block"><i style="width:${Math.min(100,o.done/x.need*100)}%"></i></span>`:''}${w}</button>`}
-  const wait=x.frm>today()?jd(x.frm)+'から':x.unit==='件'?'売買待ち':'記録待ち';
-  return `<button class="li" type="button" data-live="${esc(x.id)}"><b>${esc(x.name)}</b><span class="r">${k===2?`<span class="v n">${val(o)}</span><span class="s n">${prog(x,o)}${o.ev?'の平均':''}</span>`:`<span class="s n">${wait}</span>`}</span>${w}</button>`}
+const row=x=>`<button class="li" type="button" data-live="${esc(x.id)}"><b>${esc(nm(x))}</b><span class="r">${figs(x)}</span></button>`;
+// まとまり：分類 → 戦略 → 派生形。新しい手法は頭文字（pm・gap・fade・m_）で自動で入り、どれにも合わなければ「そのほか」に出る
+const FAM=[
+ ['長く持つ',[
+  ['combo','長期の株＋短期売買','長期の株70%に、値動きの違う短期売買2つを30%組み合わせます。下の2つは、その中身です。',{combo:'全体の成績',ll:'米国の業種の動きで朝に売買（リードラグ）',rebound:'全面安の日に買って翌朝売る（リバウンド）'}],
+  ['m_kiyolong','有名投資家の割安株','考え方を数字のルールにした5つ。どれも30銘柄を年1回入れ替えます。',{m_kiyolong:'現金が豊富＋高配当（清原＋長期30）',m_kiyohara:'現金が豊富な小型株（清原達郎）',m_graham:'財務が堅い割安株（グレアム）',m_dreman:'配当のある低PER株（ドレマン）',m_buffett:'よく稼ぐ会社を割安で（バフェット）'},/^m_/],
+  ['screen','割安で好決算の20銘柄（機関の空売りも少ない）'],['trend','上がっている資産だけ持つ（株・金など）']]],
+ ['その日のうち・翌朝まで',[
+  ['pm','後場だけのデイトレ','AIが前場の動きから後場を予測し、大引けで返します。今のAIが基準で、ほかは置き換えの候補か比べる相手です。',{pm:'今のAI',lunch:'今のAI＋昼休みの先物',pmchart:'今のAI＋チャートの形',pmmix:'今のAIとチャート版の平均',pmidx:'AIの買い＋TOPIX売り',pmbig:'大型株の逆張り（AIなし）'},/^pm/],
+  ['gap','朝の行きすぎを逆張り','寄りで業種の平均より動きすぎた銘柄の反対に張り、大引けで返します。',{gap:'買いと売り（基本）',gapfut:'買いと売り・朝の先物で判断',gapbuy:'買いだけ・朝の先物で判断'},/^gap/],
+  ['fade','昼休みの行きすぎを逆張り','昼休みに動きすぎた銘柄の反対に張り、大引けで返します。',{fade:'基本',fade3:'発表のあった銘柄を除く・同じ業種と比べる'},/^fade/],
+  ['close','引けの行きすぎを逆張り（翌朝に返す）']]],
+ ['決算・急落・季節',[
+  ['pead','決算のあとの5日間','決算への反応が続くかをねらう、買いと売りの2つです。',{pead:'好決算を買う（PEAD）',short:'反応が悪い銘柄を売る'}],
+  ['tone','決算の言葉が明るい会社（前回より良くなった）'],['dip','急落からの戻り（次の決算で無事を確認）'],['yearend','年末に売られた株の反発（2026年）']]]];
+// 画面に出す名前。FAMにない手法は、届いた名前をそのまま出す
+const NM={};FAM.forEach(([,fs])=>fs.forEach(([k,n,,kids])=>{if(n&&!kids)NM[k]=n;for(const c in kids||{})NM[c]=n+'：'+kids[c]}));
+const nm=x=>NM[x.id]||x.name;
+// 終わりのカッコは、小さくして次の行に出す
+const two=(t,tag='')=>{const m=/^(.+?)（([^（）]*)）$/.exec(t);return m?esc(m[1])+tag+`<span class="s" style="display:block;font-weight:400">${esc(m[2])}</span>`:esc(t)+tag};
+const CV='<svg class="cv" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 3.5 12 9l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function group(L){
+  const used=new Set(),find=i=>L.find(x=>x.id===i&&!used.has(i));
+  const out=FAM.map(([t,fs])=>[t,fs.map(([lead,name,desc,kids={},re])=>{const l=[...new Set([lead,...Object.keys(kids),...L.filter(x=>re?.test(x.id)).map(x=>x.id)])].map(find).filter(Boolean);l.forEach(x=>used.add(x.id));return l.length&&{key:lead,name:name||l[0].name,desc,kids,l}}).filter(Boolean)]);
+  const rest=L.filter(x=>!used.has(x.id));if(rest.length)out.push(['そのほか',rest.map(x=>({key:x.id,name:x.name,kids:{},l:[x]}))]);return out.filter(g=>g[1].length)}
+// 右側の数字。少ないうちは色を付けない
+function figs(x){const o=calc(x),k=stage(x),f=x.crit?.[0];
+  if(k<3)return `<span class="v n ${k===1?cl(o.v):''}">${val(o)}</span><span class="s n">${prog(x,o)}${o.ev?'の平均':''}</span>`;
+  if(x.kind==='event'&&x.need===1&&x.last&&f?.ok!=null)return `<span class="v n">${esc(f.now)}</span><span class="s">結果が出た</span>`;
+  return `<span class="s n">${x.frm>today()?jd(x.frm)+'から':x.unit==='件'?'売買待ち':'記録待ち'}</span>`}
+const warn=x=>{const w=stale(x);return w?`<span class="warn">${esc(w)}</span>`:''};
+function fam(f){
+  const x=f.l[0],o=calc(x),many=f.l.length>1,op=many&&S.fam.has(f.key),cr=x.crit||[],ju=stage(x)===1&&cr.some(c=>c.ok===true||c.ok===false),bad=f.l.filter(stale).length;
+  const sub=[many?f.l.length+'つ':'',many?'代表 '+(f.kids[x.id]||x.name).replace(/（.*?）$/,''):'',ju?`合格 ${cr.filter(c=>c.ok===true).length}/${cr.length}`:''].filter(Boolean).join('・');
+  return `<div class="fam"><button class="fh" type="button" ${many?`data-fam="${esc(f.key)}" aria-expanded="${op}"`:`data-live="${esc(x.id)}"`}><span><b>${two(f.name)}</b>${sub?`<span class="s">${esc(sub)}</span>`:''}</span><span class="r">${figs(x)}</span>${CV}${x.need>1&&o.done?`<span class="tr"><i style="width:${Math.min(100,o.done/x.need*100)}%"></i></span>`:''}${bad?`<span class="warn">${many?bad+'つ止まっています':esc(stale(x))}</span>`:''}</button>${op?`<div class="kids">${f.desc?`<p class="s">${esc(f.desc)}</p>`:''}${f.l.map((y,i)=>`<button class="li" type="button" data-live="${esc(y.id)}"><b>${two(f.kids[y.id]||y.name,i?'':'<small>代表</small>')}</b><span class="r">${figs(y)}</span>${warn(y)}</button>`).join('')}</div>`:''}</div>`}
 function draw(){
   const L=items(),end=x=>D.mine[x.id]?.state==='終了',on=L.filter(x=>!end(x));
-  const sec=(t,d,l)=>l.length?`<div class="gh"><h2>${t}</h2><span class="s n">${l.length}件</span></div>${d?`<p class="s">${d}</p>`:''}${l.map(row).join('')}`:'',by=k=>on.filter(x=>stage(x)===k).sort((a,b)=>calc(b).n-calc(a).n);
-  $('l0').innerHTML=sec('成績が見えてきた','',by(1))+sec('始まったばかり','数が少ないので、数字はまだ参考です。',by(2))+sec('これから','',by(3).sort((a,b)=>String(a.frm).localeCompare(String(b.frm))))+sec('終了にしたもの','',L.filter(end))||'<p class="note">まだ記録がありません。</p>';
+  const fin0=L.filter(end);
+  $('l0').innerHTML=group(on).map(([t,fs])=>`<div class="fs"><h2>${t}</h2>${fs.map(fam).join('')}</div>`).join('')+(fin0.length?`<details><summary>終了にしたもの ${fin0.length}件</summary>${fin0.map(row).join('')}</details>`:'')||'<p class="note">まだ記録がありません。</p>';
   const T=Object.entries(D.tests),c=v=>T.filter(([,t])=>t.verdict===v).length;
   $('chips').innerHTML=[['','すべて',T.length],...VS.map(v=>[v,v,c(v)])].map(([k,n,m])=>`<button type="button" data-f="${k}" aria-pressed="${S.f===k}">${n} ${m}</button>`).join('');
   const q=S.q.trim().toLowerCase(),hit=T.filter(([,t])=>(!S.f||t.verdict===S.f)&&(!q||[t.name,t.concl,t.group,t.memo,t.src].join(' ').toLowerCase().includes(q))).sort((a,b)=>String(b[1].date).localeCompare(String(a[1].date)));
   const gs=[...new Set(hit.map(([,t])=>t.group||'その他'))];
-  $('tl').innerHTML=gs.map(g=>`<h2>${esc(g)}</h2>`+hit.filter(([,t])=>(t.group||'その他')===g).map(([i,t])=>`<button class="row" type="button" data-test="${esc(i)}"><span class="a"><b>${esc(t.name)}</b><span class="tag ${VS.includes(t.verdict)?t.verdict:''}">${esc(t.verdict)}</span></span><span class="s" style="display:block;margin-top:4px">${esc(t.concl)}</span></button>`).join('')).join('')||'<p class="note">当てはまる検証がありません。</p>';
+  const wide=!!(S.f||q);
+  $('tl').innerHTML=gs.map(g=>{const l=hit.filter(([,t])=>(t.group||'その他')===g),k=VS.slice(0,2).map(v=>[v,l.filter(([,t])=>t.verdict===v).length]).filter(r=>r[1]).map(r=>r.join(' ')).join('・');return `<details class="tg" data-tg="${esc(g)}"${wide||S.tg.has(g)?' open':''}><summary><span>${esc(g)}</span><span class="s n">${l.length}件${k&&!wide?'（'+k+'）':''}</span>${CV}</summary>`+l.map(([i,t])=>`<button class="row" type="button" data-test="${esc(i)}"><span class="a"><b>${esc(t.name)}</b><span class="tag ${VS.includes(t.verdict)?t.verdict:''}">${esc(t.verdict)}</span></span><span class="s" style="display:block;margin-top:4px">${esc(t.concl)}</span></button>`).join('')+'</details>'}).join('')||'<p class="note">当てはまる検証がありません。</p>';
   const P=Object.entries(D.plan).sort((a,b)=>String(a[1].date).localeCompare(String(b[1].date))),pr=([i,p])=>{const n=days(today(),p.date);return `<button class="row" type="button" data-plan="${esc(i)}"><span class="a"><b>${esc(p.name)}</b><span class="n" style="font-weight:800">${jd(p.date)}</span></span><span class="s">${p.done?'済み':n<0?-n+'日過ぎています':n===0?'今日':'あと'+n+'日'}</span></button>`};
   const todo=P.filter(p=>!p[1].done),fin=P.filter(p=>p[1].done);
   $('pl').innerHTML=(todo.map(pr).join('')||'<p class="note">予定はありません。</p>')+(fin.length?`<details><summary>済んだもの ${fin.length}件</summary>${fin.map(pr).join('')}</details>`:'');
@@ -141,8 +171,8 @@ const sel=(id,l,o,v)=>`<label for="${id}">${l}</label><select id="${id}">${o.map
 function open(type,id,vals){
   const b=$('db');let h='',t='';
   if(type==='live'){
-    const x=items().find(y=>y.id===id);if(!x)return;const o=calc(x),m=D.mine[id]||{},pre=x.pre||[],ps=pre.reduce((a,r)=>a+r[1],0);t=x.name;
-    h=`<p>${esc(x.rule)}</p><p class="big n ${o.young?'':cl(o.v)}" style="margin-top:14px">${val(o)}</p><p class="s">${o.ev?'市場との差の平均':'累計'}・${esc(x.basis)}・${jd(x.frm)}から${o.n}${o.ev?'件':'日'}${o.young?'。まだ少ないので、良し悪しは判断できません。':''}</p>
+    const x=items().find(y=>y.id===id);if(!x)return;const o=calc(x),m=D.mine[id]||{},pre=x.pre||[],ps=pre.reduce((a,r)=>a+r[1],0);t=nm(x);
+    h=`<p>${esc(x.rule)}</p>${t!==x.name?`<p class="s">元の名前　${esc(x.name)}</p>`:''}<p class="big n ${o.young?'':cl(o.v)}" style="margin-top:14px">${val(o)}</p><p class="s">${o.ev?'市場との差の平均':'累計'}・${esc(x.basis)}・${jd(x.frm)}から${o.n}${o.ev?'件':'日'}${o.young?'。まだ少ないので、良し悪しは判断できません。':''}</p>
     ${stale(x)?`<span class="warn">${esc(stale(x))}</span>`:''}
     ${o.c.length+pre.length>1?`<svg id="chart" role="img" aria-label="累計の推移"></svg><p class="s" id="lg"></p>`:''}
     <h3>合格ライン</h3>${(x.crit||[]).map(c=>`<div class="cr"><b>${c.ok===true?(o.young?'今は届く':'届いている'):c.ok===false?'まだ':'未確認'}</b><span>${esc(c.t)}</span><span class="s">今　${esc(c.now)}</span></div>`).join('')}
@@ -186,10 +216,11 @@ function chart(id){
   sv.innerHTML=`<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-width="1.5"/>${pre.length&&sh.length?`<line x1="${X(pre.length)-4}" x2="${X(pre.length)-4}" y1="8" y2="${H-24}" stroke="var(--mute)" stroke-dasharray="3 4"/>`:''}${ln(pre.map(r=>r[1]),0,'var(--mute)',2)}${B.map((a,i)=>ln(a,0,'var(--mute)',1.5,`stroke-dasharray="${['6 4','2 4','10 4 2 4'][i]}"`)).join('')}${ln(sh,pre.length,'var(--ink)',3)}<text x="2" y="${H-4}" font-size="13" fill="var(--mute)">${jd(dts[0])}</text><text x="${W-2}" y="${H-4}" font-size="13" text-anchor="end" fill="var(--mute)">${jd(dts.at(-1))}</text><text x="${W-2}" y="${Y(0)+16}" font-size="13" text-anchor="end" fill="var(--mute)">0${o.u}</text>`;
   $('lg').textContent=pre.length?'細い灰色はルールを固定する前（参考）。'+(sh.length?'太い線が判定に使う分。':'判定に使う分はまだありません。'):B.length?'太い線がこの手法。破線は '+x.bench.map((k,i)=>k.n+['（長い破線）','（点線）','（一点鎖線）'][i]).join('、'):'';
 }
-document.addEventListener('click',e=>{const r=e.target.closest('[data-live],[data-test],[data-plan],[data-f]');if(!r)return;const d=r.dataset;if('f'in d){S.f=d.f;draw();$('chips').querySelector(`[data-f="${S.f}"]`)?.focus()}else if(d.live)open('live',d.live);else if(d.test)open('test',d.test);else open('plan',d.plan)});
+document.addEventListener('click',e=>{const r=e.target.closest('[data-live],[data-test],[data-plan],[data-f],[data-fam]');if(!r)return;const d=r.dataset;if('f'in d){S.f=d.f;draw();$('chips').querySelector(`[data-f="${S.f}"]`)?.focus()}else if(d.fam){S.fam.has(d.fam)?S.fam.delete(d.fam):S.fam.add(d.fam);draw();$('l0').querySelector(`[data-fam="${d.fam}"]`)?.focus({preventScroll:true})}else if(d.live)open('live',d.live);else if(d.test)open('test',d.test);else open('plan',d.plan)});
 $('addt').onclick=()=>open('test','new');$('addp').onclick=()=>open('plan','new');$('dx').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{S.open=null;document.body.append($('toast'))});
 $('q').addEventListener('input',e=>{S.q=e.target.value;draw()});
 function tab(){const h=location.hash.slice(1),t=['live','tests','plan','set'].includes(h)?h:'live';if(t!==S.tab)scrollTo(0,0);S.tab=t;['live','tests','plan','set'].forEach(k=>$('v-'+k).hidden=k!==t);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+$('tl').addEventListener('toggle',e=>{const g=e.target.dataset?.tg;if(g&&!S.f&&!S.q.trim())S.tg[e.target.open?'add':'delete'](g)},true);
 addEventListener('hashchange',tab);new ResizeObserver(()=>{if(S.open?.[0]==='live')chart(S.open[1])}).observe($('dlg'));
 const fail=m=>{$('err').textContent=m;$('err').hidden=false;if(!ready)$('next').textContent='読み込めませんでした'};
 // 接続（Apps Script。URLと合言葉はこの端末だけ）
