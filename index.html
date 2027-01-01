@@ -116,9 +116,9 @@ const row=x=>`<button class="li" type="button" data-live="${esc(x.id)}"><b>${esc
 // まとまり：分類 → 戦略 → 派生形。新しい手法は頭文字（pm・gap・fade・m_・ix・stop）で自動で入り、どれにも合わなければ「そのほか」に出る
 const FAM=[
  ['長く持つ',[
-  ['combo','長期の株＋短期売買','長期の株に、値動きの違う短期売買2つを30%分組み合わせます。株の割合が違う2つと、短期売買の中身2つです。',{combo:'株70%＋現金30%（今の形）',combo95:'株95%＋現金5%（株を信用の担保にする）',ll:'米国の業種の動きで朝に売買（リードラグ）',rebound:'全面安の日に買って翌朝売る（リバウンド）'}],
+  ['combo','長期の株＋短期売買','長期の株に、値動きの違う短期売買2つを30%分組み合わせます。株の割合が違う2つと、短期売買の中身2つ、リードラグが効かなくなったときの予備です。',{combo:'株70%＋現金30%（今の形）',combo95:'株95%＋現金5%（株を信用の担保にする）',combo_noll:'リードラグ抜き（後場デイトレとリバウンド）',ll:'米国の業種の動きで朝に売買（リードラグ）',rebound:'全面安の日に買って翌朝売る（リバウンド）'}],
   ['m_kiyolong','有名投資家の割安株','考え方を数字のルールにした5つ。どれも30銘柄を年1回入れ替えます。',{m_kiyolong:'現金が豊富＋高配当（清原＋長期30）',m_kiyohara:'現金が豊富な小型株（清原達郎）',m_graham:'財務が堅い割安株（グレアム）',m_dreman:'配当のある低PER株（ドレマン）',m_buffett:'よく稼ぐ会社を割安で（バフェット）'},/^m_/],
-  ['minvar','長期の30銘柄を、値動きが小さくなる割合で持つ（最小分散）'],['screen','割安で好決算の20銘柄（機関の空売りも少ない）'],['trend','上がっている資産だけ持つ（株・金など）']]],
+  ['evop20','本業の稼ぎに対して安い20銘柄（営業利益/EV）'],['shy10','株主への還元が多い10銘柄（配当＋自社株買い）'],['minvar','長期の30銘柄を、値動きが小さくなる割合で持つ（最小分散）'],['screen','割安で好決算の20銘柄（機関の空売りも少ない）'],['trend','上がっている資産だけ持つ（株・金など）']]],
  ['その日のうち・翌朝まで',[
   ['pm','後場だけのデイトレ','AIが前場の動きから後場を予測し、大引けで返します。今のAIが基準で、ほかは置き換えの候補か比べる相手です。',{pm:'今のAI',lunch:'今のAI＋昼休みの先物',pmchart:'今のAI＋チャートの形',pmmix:'今のAIとチャート版の平均',pmidx:'AIの買い＋TOPIX売り',pmbig:'大型株の逆張り（AIなし）'},/^pm/],
   ['gap','朝の行きすぎを逆張り','寄りで業種の平均より動きすぎた銘柄の反対に張り、大引けで返します。',{gap:'買いと売り（基本）',gapfut:'買いと売り・朝の先物で判断',gapbuy:'買いだけ・朝の先物で判断'},/^gap/],
@@ -126,7 +126,8 @@ const FAM=[
   ['close','引けの行きすぎを逆張り（翌朝に返す）']]],
  ['決算・急落・季節',[
   ['pead','決算のあとの5日間','決算への反応が続くかをねらう、買いと売りの2つです。',{pead:'好決算を買う（PEAD）',short:'反応が悪い銘柄を売る'}],
-  ['tone','決算の言葉が明るい会社（前回より良くなった）'],['dip','急落からの戻り（次の決算で無事を確認）'],['yearend','年末に売られた株の反発（2026年）'],['front_div','配当の権利取りに先回りする（3月・9月にTOPIXを買う）']]],
+  ['tone','決算の言葉が明るい会社（前回より良くなった）'],['dip','急落からの戻り（次の決算で無事を確認）'],['yearend','年末に売られた株の反発（2026年）'],['front_div','配当の権利取りに先回りする（3月・9月にTOPIXを買う）'],
+  ['avoid_norev','買わないルール','避けた株が、そのあと平均より弱ければプラスになります。プラスなら、買わなくて正解です。',{avoid_norev:'大幅増益でも上方修正がない',avoid_drop:'決算で大きく売られた直後',avoid_weak:'上方修正なのに寄りが弱い'}]]],
  ['信用の枠（リードラグの代わりの候補）',[
   ['mg_ls','割安な株を買い、割高な株を売る','同じ金額ずつ買いと売りを持つので、市場全体の上げ下げの影響が小さくなります。違いは、何を売るかです。',{mg_ls:'割高30を売る（基本）',mg_half:'割高30とTOPIXを半分ずつ売る',mg_lt:'TOPIXを売る'}],
   ['mg_heavy','信用買いがたまった株を売る','信用で買った人が多く、あとで売りが出やすい30銘柄を売り、同じ金額のTOPIXを買います。',{mg_heavy:'買い残が多い30銘柄',mg_loss:'そのうち、含み損の30銘柄'}],
@@ -161,7 +162,7 @@ function fam(f){
   return `<div class="fam"><button class="fh" type="button" ${many?`data-fam="${esc(f.key)}" aria-expanded="${op}"`:`data-live="${esc(x.id)}"`}><span><b>${two(f.name)}</b>${sub?`<span class="s">${esc(sub)}</span>`:''}</span><span class="r">${figs(x)}</span>${CV}${x.need>1&&o.done?`<span class="tr"><i style="width:${Math.min(100,o.done/x.need*100)}%"></i></span>`:''}${bad?`<span class="warn">${many?bad+'つ止まっています':esc(stale(x))}</span>`:''}</button>${op?`<div class="kids">${f.desc?`<p class="s">${esc(f.desc)}</p>`:''}${f.l.map((y,i)=>`<button class="li" type="button" data-live="${esc(y.id)}"><b>${two(f.kids[y.id]||y.name,i?'':'<small>代表</small>')}</b><span class="r">${figs(y)}</span>${warn(y)}</button>`).join('')}</div>`:''}</div>`}
 // ランキング：長く持つものは市場（TOPIXなど）との差、日計りは損益の累計、1件ずつのものは市場との差の平均。
 // 円の成績（元手が決まっていない）・まだ売買がないもの・1回で終わるものは入れない。プラスのものだけを最大5つ
-function score(x){const o=calc(x);if(x.kind==='yen'||x.need===1||stale(x)||o.v==null||!o.n||(x.unit==='件'&&!o.done))return null;
+function score(x){const o=calc(x);if(x.kind==='yen'||x.need===1||/^avoid/.test(x.id)||stale(x)||o.v==null||!o.n||(x.unit==='件'&&!o.done))return null;
   if(x.kind!=='nav')return{v:o.v,o,t:o.ev?(x.vn?'使った資金に対して・':'市場との差・')+o.n+'件の平均':'累計・'+o.n+'日'};
   const k=(x.bench||[]).find(b=>/TOPIX|市場|1306/.test(b.n)&&b.s.length);if(!k)return null;
   return{v:o.v-(k.s.at(-1)[1]/k.s[0][1]-1)*100,o,t:'市場との差・'+o.n+'日'}}
