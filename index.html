@@ -97,7 +97,9 @@ const sg=(v,d=2,u='%')=>(Math.abs(v)<.5/10**d?'':v>0?'+':v<0?'−':'')+Math.abs(
 const cl=v=>v>0?'p':v<0?'m':'';
 const VS=['採用','候補','保留','見送り'],MS=['続ける','やめる候補','終了'];
 const D={live:{},tests:{},mine:{},plan:{}},S={tab:'live',f:'',q:'',open:null,fam:new Set(),tg:new Set()};let db=null,ready=false,off=false;
-const items=()=>['gh','pc'].flatMap(k=>D.live[k]?.items||[]);
+const all=()=>['gh','pc'].flatMap(k=>D.live[k]?.items||[]),items=()=>all().filter(x=>x.id!=='_health');
+// 見張り：18:30の処理で止まったもの
+const guard=()=>{const h=all().find(x=>x.id==='_health');if(!h)return '';const b=[...(h.bad||[]).map(r=>r[0]+'が途中で止まりました'),...(h.wait||[]).map(n=>n+'が動いていません')];return b.length?`<div class="rk"><h2>止まったもの</h2><p class="s">${jd(h.start)}の処理</p>${b.map(t=>`<span class="warn">${esc(t)}</span>`).join('')}</div>`:''};
 // 仮想売買の数字
 function calc(x){
   const s=x.ser||[],o={n:s.length};
@@ -172,7 +174,7 @@ function rank(on){const a=on.map(x=>({x,r:score(x)})).filter(z=>z.r),l=a.filter(
 function draw(){
   const L=items(),end=x=>D.mine[x.id]?.state==='終了',on=L.filter(x=>!end(x));
   const fin0=L.filter(end);
-  $('l0').innerHTML=rank(on)+group(on).map(([t,fs])=>`<div class="fs"><h2>${t}</h2>${fs.map(fam).join('')}</div>`).join('')+(fin0.length?`<details><summary>終了にしたもの ${fin0.length}件</summary>${fin0.map(row).join('')}</details>`:'')||'<p class="note">まだ記録がありません。</p>';
+  $('l0').innerHTML=guard()+rank(on)+group(on).map(([t,fs])=>`<div class="fs"><h2>${t}</h2>${fs.map(fam).join('')}</div>`).join('')+(fin0.length?`<details><summary>終了にしたもの ${fin0.length}件</summary>${fin0.map(row).join('')}</details>`:'')||'<p class="note">まだ記録がありません。</p>';
   const T=Object.entries(D.tests),c=v=>T.filter(([,t])=>t.verdict===v).length;
   $('chips').innerHTML=[['','すべて',T.length],...VS.map(v=>[v,v,c(v)])].map(([k,n,m])=>`<button type="button" data-f="${k}" aria-pressed="${S.f===k}">${n} ${m}</button>`).join('');
   const q=S.q.trim().toLowerCase(),hit=T.filter(([,t])=>(!S.f||t.verdict===S.f)&&(!q||[t.name,t.concl,t.group,t.memo,t.src].join(' ').toLowerCase().includes(q))).sort((a,b)=>String(b[1].date).localeCompare(String(a[1].date)));
